@@ -109,6 +109,7 @@ input[type=text]{font:400 20px "Noto Sans KR",sans-serif;width:100%;min-height:5
 #sheet>div{width:min(792px,100%);max-height:92vh;overflow-y:auto;border-radius:40px;background:#fff;padding:18px clamp(18px,5vw,40px) calc(var(--bot) + 32px);display:grid;gap:20px}#sheet>div::before{content:"";width:80px;height:6px;border-radius:3px;background:#bbb;justify-self:center}
 #sheet.mid2{align-items:center}#sheet.mid2>div{width:min(460px,100%);border-radius:26px;text-align:center}#sheet.mid2>div::before{display:none}#sheet p{color:#444}
 .shape{height:clamp(190px,26vh,258px);border:1.5px solid var(--line);border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:#b5b5b5}.shape b{font-size:clamp(17px,2.6vw,22px);color:#111;margin-top:10px}.shape span{font-size:16px;font-weight:400;color:var(--sub)}.shape[aria-pressed=true]{border:3px solid #000;color:#000}
+#ask{position:fixed;inset:0;z-index:10;background:#00000055;display:none}#ask.on{display:block}#ask>div{background:#fff;padding:calc(var(--top) + 14px) var(--pad) 18px;border-radius:0 0 24px 24px}#ask label{display:block;font-weight:700;font-size:19px;margin-bottom:10px}#ask>div>div{display:flex;gap:10px}#ask input{flex:1}#ask button{flex:none;min-height:56px;padding:0 24px;border-radius:14px;background:#000;color:#fff}
 #msg{position:fixed;left:50%;top:calc(var(--top) + 18px);transform:translateX(-50%);background:#111;color:#fff;padding:14px 22px;border-radius:26px;width:max-content;max-width:calc(100vw - 32px);display:none;z-index:9;text-align:center}
 #paper{display:none}
 @media(max-width:560px){#tools button{min-height:44px;padding:0 9px;font-size:14px}#logo{height:25vh}body{font-size:16px}.bar .ib{width:46px}.hello p{font-size:18px;margin-bottom:12px}.big{gap:8px}#mk{grid-template-columns:minmax(0,1fr)}.sbar{padding:8px 20px}.cardb{padding:12px 16px;gap:14px}}
@@ -143,7 +144,7 @@ input[type=text]{font:400 20px "Noto Sans KR",sans-serif;width:100%;min-height:5
 /* 휴대폰을 가로로 든 때 */
 @media(max-height:440px){.promos p{display:none}#home .promos{padding-right:64px;padding-top:6px}.dn .two{grid-template-columns:repeat(3,minmax(0,1fr))}#tip{display:none}#nav{height:50px}#nav button{flex-direction:row;gap:7px;font-size:14px}.navpad{padding-bottom:66px!important}#frames .mid .cardb{display:none!important}.big{min-height:46px}.three button:not(.shape){min-height:46px;flex-direction:row;gap:5px}.shape{height:118px}.shape svg{height:48px}}
 @media(orientation:landscape) and (min-width:560px) and (max-height:440px){#logo{height:clamp(80px,32vh,130px)}.brand{grid-row:2/4}.hello{grid-row:2/4}#tools{flex-wrap:nowrap;gap:4px;padding:0 4px}#tools button{padding:0 8px;font-size:13px;white-space:nowrap}#card{width:66px;left:4px}#count{left:auto;right:6px;transform:none;padding:4px 12px;font-size:17px}}
-@media print{html,body{height:auto;overflow:visible;background:#fff}section,#msg,#nav,#sheet{display:none!important}#paper{display:block;width:100vw;height:100vh;object-fit:contain}}
+@media print{html,body{height:auto;overflow:visible;background:#fff}section,#msg,#nav,#sheet,#ask{display:none!important}#paper{display:block;width:100vw;height:100vh;object-fit:contain}}
 </style></head><body>
 <section id="home" class="on">
  <div class="bar"><button class="ib" id="gear" aria-label="설정" data-i="gear" data-s="36"></button></div>
@@ -170,6 +171,7 @@ input[type=text]{font:400 20px "Noto Sans KR",sans-serif;width:100%;min-height:5
 <section id="album"><h2 class="hd">보관함</h2><div class="chips" id="achips"></div><div class="list navpad" id="saved"></div></section>
 <section id="link"><div class="linkbox"><h2 id="linkT"></h2><p id="linkP"></p><canvas id="qrc" role="img" aria-label="QR 코드"></canvas><p id="linkS" role="status"></p><button class="big k" id="linkGo"></button><button class="big" id="linkShare"><span data-i="link" data-s="26"></span>링크 보내기</button><button class="big" id="linkBack">닫기</button></div></section>
 <nav id="nav" class="on" aria-label="메뉴"></nav>
+<div id="ask"><div role="dialog" aria-modal="true" aria-labelledby="askT"><label id="askT" for="askI"></label><div><input type="text" id="askI" autocomplete="off" enterkeyhint="done"><button id="askB">완료</button></div></div></div>
 <div id="sheet"><div role="dialog" aria-modal="true" aria-labelledby="sheetT"><h2 id="sheetT"></h2><div id="sheetB" style="display:grid;gap:18px"></div></div></div>
 <div hidden><div id="setBox" style="display:grid;gap:18px"><div><p class="t">촬영 시간</p><div class="chips wrap" id="s-sec"></div></div><div><p class="t">촬영 장수</p><div class="chips wrap" id="s-n"></div></div><div><p class="t">포즈 추천</p><div class="chips wrap" id="s-pose"></div></div><claude-share></claude-share></div></div>
 <div id="msg" role="status"></div><img id="paper" alt="">
