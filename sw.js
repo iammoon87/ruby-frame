@@ -1,4 +1,4 @@
-const C='ruby-6';
+const C='ruby-7';
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(['./','tpl.js','model.js','art.js','app.js','link.js','peerjs.min.js','qrcode.js','manifest.webmanifest','icon-180.png','icon-512.png'])).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // 온라인이면 새 버전, 오프라인이면 저장해 둔 버전
