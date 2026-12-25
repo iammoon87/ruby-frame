@@ -126,6 +126,10 @@ const XM={
   sw(x,s){this.knit(x,s,s,s/19,(c,r)=>PIX.tree[17-r]?.[c+5]==='#')}}};
 for(const[k,f]of Object.entries(XM))SPE[k]=[f.n,f.ink,(x,w,h)=>f.bg(x,w,h)];
 THEMES.unshift(...Object.entries(XM).map(([p,f])=>({n:f.n,g:'th',p,ink:f.ink,shape:f.shape,cap:f.cap,tag:'크리스마스'})));
+/* 사용자가 준 템플릿: 그림 한 장(TPL)과 사진 칸 자리. 기본 네컷에서만 쓴다. z 는 동그란 미리보기로 보여 줄 곳 [x,y,크기] */
+const TP={},tpl=(p,n,tag,xs,ys,cw,ch,z)=>{TP[p]={z,L:{w:1200,h:1800,cw,ch,foot:ys[1]+ch,cells:[0,1,2,3].map(i=>[xs[i%2],ys[i>>1]])}};return{n,g:'th',p,ink:'#111111',shape:'rect',cap:'',tag}};
+THEMES.unshift(tpl('tXmas','크리스마스 창가','크리스마스',[118,628],[190,930],454,683,[330,1130,540]),tpl('tWinter','2026 윈터','겨울',[118,614],[118,790],468,651,[350,1400,500]),tpl('tSea','SEA YOU SOON','여름',[57,612],[57,792],531,712,[0,1480,320]),tpl('tHappy','해피 데이','캐릭터',[117,612],[117,822],471,680,[52,54,180]),tpl('tFilm','우리의 필름','특별',[118,613],[139,850],469,646,[0,0,330]));
+const tplImg=p=>IMG.get(TPL[p.slice(1).toLowerCase()]);
 /* 화면에서 거듭 그릴 때는 그려 둔 그림을 다시 쓴다. 저장용 큰 그림은 메모리를 아끼려고 바로 그린다 */
 const layers=new Map(),layer=(x,L,S,id,f)=>{if(S<.45||S>1)return f(x);let c=layers.get(id+S);if(!c){c=document.createElement('canvas');c.width=L.w*S;c.height=L.h*S;const y=c.getContext('2d');y.scale(S,S);f(y);if(layers.size>5)layers.delete(layers.keys().next().value);layers.set(id+S,c)}x.drawImage(c,0,0,L.w,L.h)};
 /* 선으로 그린 말. 가운데 기준 130x130 */
