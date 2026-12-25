@@ -58,16 +58,17 @@ const recent=k=>{set.recent=[k,...set.recent.filter(q=>q!==k)].filter(q=>ST[q]).
 const today=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())}`};
 const slack=(im,L)=>{const k=Math.max(L.cw/im.width,L.ch/im.height);return[k,im.width*k-L.cw,im.height*k-L.ch]};
 /* 글자와 로고가 놓일 바탕의 밝기 */
-const footOf=F=>{const ink=F.ink||'#111111',light=lum(ink)>.4;if(F.img)return{plate:light?'#000000b0':'#ffffffe6',bg:light?'#222222':'#ffffff'};if(SPE[F.p])return{bg:light?'#222222':'#ffffff',mono:F.p!=='film'};return{plate:F.p==='plain'||F.p==='line'?null:F.a,bg:F.a||'#ffffff'}};
+const footOf=F=>{const ink=F.ink||'#111111',light=lum(ink)>.4;if(F.img)return{plate:light?'#000000b0':'#ffffffe6',bg:light?'#222222':'#ffffff'};if(XM[F.p])return XM[F.p].foot;if(SPE[F.p])return{bg:light?'#222222':'#ffffff',mono:F.p!=='film'};return{plate:F.p==='plain'||F.p==='line'?null:F.a,bg:F.a||'#ffffff'}};
 const HAND='"Poor Story","Noto Sans KR","Apple SD Gothic Neo",sans-serif';
-const paint=(cv,S,lay,imgs,d,sel)=>{const L=LAY[lay];cv.width=L.w*S;cv.height=L.h*S;const x=cv.getContext('2d');x.scale(S,S);x.imageSmoothingQuality='high';const F=d.frame,ink=F.ink||'#111111';ground(x,L.w,L.h,F);
+const paint=(cv,S,lay,imgs,d,sel)=>{const L=LAY[lay];cv.width=L.w*S;cv.height=L.h*S;const x=cv.getContext('2d');x.scale(S,S);x.imageSmoothingQuality='high';const F=d.frame,ink=F.ink||'#111111';const X=XM[F.p];X?layer(x,L,S,F.p+lay,y=>ground(y,L.w,L.h,F)):ground(x,L.w,L.h,F);
  L.cells.forEach(([a,b],i)=>{const im=imgs[i],p=SHAPE[d.shape][1](x,a,b,L.cw,L.ch);if(!im){x.fillStyle='#e4e4e4';x.fill(p);return}const[k,sx,sy]=slack(im,L),o=d.pan[i]||[.5,.5];x.save();x.clip(p);x.drawImage(im,a-sx*o[0],b-sy*o[1],im.width*k,im.height*k);x.restore()});
+ if(X)layer(x,L,S,F.p+lay+d.shape,y=>X.over(y,L,d.shape));
  const fh=L.h-L.foot,mid=L.foot+fh/2,fs=Math.min(fh*.4,84),fo=footOf(F),logo=!d.cap&&d.logo;x.textAlign='center';x.textBaseline='middle';
  if(F.cor&&ST[F.cor])for(const q of[.13,.87]){x.save();x.translate(L.w*q,mid);x.scale(fs/62,fs/62);ST[F.cor](x);x.restore();x.textAlign='center';x.textBaseline='middle'}
- const room=L.w*(F.cor?.52:.84);let z=fs*1.08,w=0,m=null,t=null,mh=0,tw=0;x.font=`${z}px ${HAND}`;
+ const room=L.w*(F.cor||X?.52:.84);let z=fs*1.08,w=0,m=null,t=null,mh=0,tw=0;x.font=`${z}px ${HAND}`;
  if(d.cap){w=x.measureText(d.cap).width;if(w>room){z*=room/w;w=room}}
  if(logo){const dark=lum(fo.bg)<.4,c=dark?'#ffffff':'#111111',mono=fo.mono||contrast(fo.bg,'#c8102e')<2.4;m=tint('mark',c,mono);t=tint('word',c);if(m&&t){mh=fh*(d.date?.5:.6);tw=mh*.6*t.width/t.height;w=mh*1.24+tw;if(w>room){const k=room/w;mh*=k;tw*=k;w=room}}}
- const dz=fs*.36;if(fo.plate&&(w||d.date)){x.font=`600 ${dz}px "Noto Sans KR",sans-serif`;const W=Math.max(w,d.date?x.measureText(d.day).width:0)+fs*.9,H=fh*(w&&d.date?.86:.66);x.fillStyle=fo.plate;x.beginPath();x.roundRect((L.w-W)/2,mid-H/2,W,H,fs*.24);x.fill()}
+ const dz=fs*.36;if(fo.plate&&(w||d.date)){x.font=`600 ${dz}px "Noto Sans KR",sans-serif`;const W=Math.max(w,d.date?x.measureText(d.day).width:0)+fs*.9,H=fh*(w&&d.date?.86:.66);x.fillStyle=fo.plate;x.beginPath();x.roundRect((L.w-W)/2,mid-H/2,W,H,fs*.24);x.fill();if(fo.stitch){x.setLineDash([fs*.16,fs*.12]);x.lineCap='round';x.lineWidth=fs*.045;x.strokeStyle=fo.stitch;x.beginPath();x.roundRect((L.w-W)/2+fs*.12,mid-H/2+fs*.12,W-fs*.24,H-fs*.24,fs*.16);x.stroke();x.setLineDash([])}}
  x.fillStyle=ink;const up=d.date?fh*.13:0;if(d.cap){x.font=`${z}px ${HAND}`;x.fillText(d.cap,L.w/2,mid-up)}
  if(m&&t){const a=(L.w-w)/2,y=mid-up;x.drawImage(m,a,y-mh/2,mh,mh);x.drawImage(t,a+mh*1.24,y-mh*.6*.46,tw,mh*.6)}
  if(d.date){x.fillStyle=ink;x.font=`600 ${dz}px "Noto Sans KR","Apple SD Gothic Neo",sans-serif`;x.fillText(d.day,L.w/2,w?mid+fh*.28:mid)}
@@ -168,19 +169,19 @@ const add=s=>{mark();const L=LAY[set.lay],n=deco.st.length;deco.st.push({x:L.w/2
 const sw=(n,on,f,c)=>{const b=el('button');if(c)b.append(c);b.append(el('span',{textContent:n}));if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=f;return b};
 const same=(a,b)=>a.p===b.p&&a.a===b.a&&a.b===b.b&&a.img===b.img&&a.cor===b.cor;
 /* 프레임 갈래 */
-const CATS=[['전체','전체'],['내','내 프레임'],...['기본','여름','커플','친구','봄가을','겨울','축하','캐릭터','특별','무늬'].map(t=>[t,t])];
+const CATS=[['전체','전체'],['내','내 프레임'],...['크리스마스','기본','여름','커플','친구','봄가을','겨울','축하','캐릭터','특별','무늬'].map(t=>[t,t])];
 const PLAIN=FRAMES.filter(f=>f.g==='plain'),SPEC=FRAMES.filter(f=>f.g==='sp');
 const asF=f=>f.f?{n:f.n,frame:{...f.f},shape:SHAPE[f.shape]?f.shape:'rect',cap:f.cap==='바다네컷'?'':f.cap||'',id:f.id,tag:'내 프레임'}:{n:f.n,frame:{p:f.p,a:f.a,b:f.b,ink:f.ink,cor:f.cor},shape:f.shape,cap:f.cap,tag:f.tag||(f.g==='sp'?'특별':f.g==='plain'?'기본':PAT[f.g]?.[0])};
 const listOf=g=>(g==='전체'?[...PLAIN.slice(0,2),...THEMES,...SPEC,...PLAIN.slice(2)]:g==='내'?mine:g==='특별'?SPEC:g==='무늬'?FRAMES.filter(f=>f.g===pgrp):[...(g==='기본'?PLAIN:[]),...THEMES.filter(f=>f.tag===g)]).map(asF);
 const patChips=cb=>chipsOf(Object.entries(PAT).filter(([k])=>k!=='plain').map(([k,v])=>[k,v[0]]),pgrp,k=>{pgrp=k;cb()});
-const round=f=>{const c=mk(172,172),x=c.getContext('2d');x.scale(.6,.6);ground(x,287,287,f);return c};
+const round=f=>{const c=mk(172,172),x=c.getContext('2d');x.scale(.6,.6);ground(x,287,287,f);XM[f.p]?.sw(x,287);return c};
 const useF=(d,q)=>{d.frame={...q.frame};d.shape=q.shape||(d.cap||d.shape!=='rect'?d.shape:'rect');d.cap=q.cap??set.cap;return d};
 const stick=(k,z=132)=>{const c=mk(z,z),x=c.getContext('2d');x.translate(z/2,z/2);x.scale(z/116,z/116);ST[k](x);return c};
 const field=(t,i)=>{const l=el('label');l.append(t,i);return l};
 const opts=()=>{$('tabs').replaceChildren(...[['frame','프레임'],['stick','스티커'],['filter','필터']].map(([k,t])=>btn(t,()=>{tab=k;opts();fit()},tab===k)));const o=$('opts');o.replaceChildren();o.scrollTop=0;
  if(tab==='frame'){o.append(chipsOf([...CATS.slice(0,2),['칸','칸 모양'],['글','문구와 로고'],...CATS.slice(2)],grp,k=>{grp=k;opts()}));
   if(grp==='칸'){const g=el('div',{className:'rail sw sq'});Object.entries(SHAPE).forEach(([k,[n,f]])=>{const c=mk(140,140),x=c.getContext('2d');x.fillStyle='#111';x.fill(f(x,10,10,120,120));g.append(sw(n,deco.shape===k,()=>{mark();deco.shape=k;draw();opts()},c))});return void o.append(g)}
-  if(grp==='글'){const a=el('input',{type:'text',id:'cap',maxLength:24,value:deco.cap,placeholder:'비워 두면 Ruby Frame 로고가 나와요'});a.onfocus=mark;a.onchange=()=>opts();a.oninput=()=>{deco.cap=a.value.trim();set.cap=deco.cap;keep();draw()};const d=el('div',{className:'field'}),r=el('div',{className:'chips'});
+  if(grp==='글'){const a=el('input',{type:'text',id:'cap',maxLength:24,value:deco.cap,placeholder:'비워 두면 Ruby Frame 로고가 나와요'});a.onfocus=mark;a.oninput=()=>{deco.cap=a.value.trim();set.cap=deco.cap;keep();draw();const lb=r.lastChild;lb.disabled=!!deco.cap;lb.setAttribute('aria-pressed',deco.logo&&!deco.cap)};const d=el('div',{className:'field'}),r=el('div',{className:'chips'});
    r.append(btn('날짜 넣기',()=>{mark();deco.date=!deco.date;draw();opts()},deco.date),btn('로고 넣기',()=>{mark();deco.logo=set.logo=!deco.logo;keep();draw();opts()},deco.logo&&!deco.cap));r.lastChild.disabled=!!deco.cap;d.append(field('아래쪽 문구',a),r);return void o.append(d)}
   if(grp==='무늬')o.append(patChips(opts));const g=el('div',{className:'rail sw'});listOf(grp).forEach(q=>g.append(sw(q.n,same(q.frame,deco.frame),()=>{mark();useF(deco,q);draw();const at=$('opts').querySelector('.rail').scrollLeft;opts();$('opts').querySelector('.rail').scrollLeft=at},round(q.frame))));
   const plus=el('canvas',{width:172,height:172}),px=plus.getContext('2d');px.fillStyle='#efefef';px.fillRect(0,0,172,172);px.strokeStyle='#111';px.lineWidth=7;px.lineCap='round';px.beginPath();px.moveTo(86,56);px.lineTo(86,116);px.moveTo(56,86);px.lineTo(116,86);px.stroke();const nb=sw('새로 만들기',null,()=>openMaker('deco'),plus);grp==='내'?g.prepend(nb):g.append(nb);o.append(g)}

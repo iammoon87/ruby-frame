@@ -59,6 +59,75 @@ const pose=(x,w,h,p)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const k=Math.min(w
  (p[3]||[]).forEach(([t,a,b,s])=>{x.save();x.translate(a,b);x.scale(s,s);t==='v'?P(x,0,'M0 4L-4-8M0 4L5-8','#e9a77a',4):P(x,'#ff5a6e',HEART);x.restore()})};
 const TAG={"여름 해변": "여름", "밤바다": "여름", "해군 일기": "여름", "첫 데이트": "커플", "별자리": "커플", "단짝": "친구", "봄 소풍": "봄가을", "가을 산책": "봄가을", "겨울 이야기": "겨울", "새해 첫날": "겨울", "생일 파티": "축하", "졸업": "축하", "가족사진": "축하", "꼬마 말": "캐릭터", "흰 여백": "기본", "검은 여백": "기본"};
 THEMES.forEach(t=>t.tag=TAG[t.n]);
+/* ---------- 크리스마스 프레임: 바탕(bg)과 사진 위 그림(over)이 한 벌 ---------- */
+const glow=(x,c,a,b,r,al=1)=>{const g=x.createRadialGradient(a,b,0,a,b,r);g.addColorStop(0,c+'ff');g.addColorStop(.35,c+'70');g.addColorStop(1,c+'00');x.globalAlpha=al;x.fillStyle=g;x.fillRect(a-r,b-r,r*2,r*2);x.globalAlpha=1};
+const at=(x,a,b,s,f,r=0)=>{x.save();x.translate(a,b);x.rotate(r);x.scale(s,s);f(x);x.restore()};
+const cut=(x,p,f)=>{x.save();x.clip(p);f();x.restore()};
+/* 그림들: 가운데 기준, 높이 약 200 */
+const FIR=(c,snow,bulbs,starC)=>x=>{P(x,'#5b3a24','M-13 66h26v34h-26z');[['M0-10L78 74Q0 96-78 74Z',0],['M0-48L62 28Q0 48-62 28Z',1],['M0-86L44-18Q0-2-44-18Z',2]].forEach(([d,i])=>{P(x,c[i],d,c[i],10)});
+ if(snow){P(x,'#fff','M-44-18Q-36-12-27-20Q-16-6-4-16Q8-4 18-15Q30-6 44-18Q0 4-44-18Z','#fff',7);P(x,'#fff','M-62 28Q-48 38-36 28Q-20 44-4 32Q12 44 26 30Q42 40 62 28Q0 54-62 28Z','#fff',7);P(x,'#fff','M-78 74Q-60 88-44 76Q-24 94-4 80Q16 92 34 78Q54 90 78 74Q0 104-78 74Z','#fff',7)}
+ if(bulbs)[[-14,-34],[12,-26],[-30,10],[2,14],[32,16],[-46,58],[-14,52],[18,60],[50,60],[0,-60]].forEach(([a,b],i)=>{const k=bulbs[i%bulbs.length];glow(x,k,a,b,20,.9);dot(x,k,a,b,5.5)});
+ if(starC){glow(x,starC,0,-92,46,.7);x.save();x.translate(0,-92);P(x,starC,star(5,20,9),starC,5);x.restore()}};
+const RUDY=x=>{const B='#a8683c',D='#7a4526',A=w=>[-1,1].forEach(m=>{x.save();x.scale(m,1);P(x,0,'M20-42C24-62 34-74 34-96M29-68C42-70 52-78 54-92M33-84C27-90 23-96 22-104',D,w);x.restore()});A(12);
+ [-1,1].forEach(m=>{x.save();x.scale(m,1);P(x,B,'M38-30C52-50 78-50 84-38C78-20 58-10 42-14Z',B,4);P(x,'#f0b7a4','M50-28C58-38 70-40 75-35C70-26 60-20 50-22Z');x.restore()});
+ P(x,B,'M0-52C34-52 48-28 47 0C46 20 58 34 56 56C54 84 30 96 0 96C-30 96-54 84-56 56C-58 34-46 20-47 0C-48-28-34-52 0-52Z');P(x,'#f0d3ae','M0 26C32 26 46 42 45 60C44 80 24 88 0 88C-24 88-44 80-45 60C-46 42-32 26 0 26Z');P(x,D,'M-14-52C-8-42-4-40 0-32C4-40 8-42 14-52C6-60-6-60-14-52Z',D,3);
+ [-1,1].forEach(m=>{dot(x,'#2a1710',m*22,4,7.5);dot(x,'#fff',m*22+2.5,1,2.6);x.fillStyle='#f0907f';x.beginPath();x.ellipse(m*40,26,9,6,0,0,TAU);x.fill()});
+ glow(x,'#ff5a4d',0,42,40,.45);dot(x,'#e0202f',0,42,19);x.fillStyle='#ffffffb0';x.beginPath();x.ellipse(-6,35,6,4,-.6,0,TAU);x.fill();P(x,0,'M-14 69Q0 80 14 69',D,4)};
+const HAT=x=>{P(x,'#d0213a','M-62 34C-50-20-20-66 28-66C62-64 84-34 88 4C76-10 66-18 54-20C60 0 62 18 60 34Z');P(x,0,'M54-20C48-34 40-42 28-46','#a3142a',4);P(x,'#fff','M-68 26Q-78 28-78 41Q-78 56-64 56H62Q76 56 76 41Q76 27 64 26Q0 14-68 26Z');dot(x,'#fff',89,12,17)};
+const CANE=x=>{const d='M-16 88V-44C-16-84 40-84 40-44V-30',p=new Path2D(d);x.lineCap='round';x.lineJoin='round';x.lineWidth=30;x.strokeStyle='#d0213a';x.stroke(p);x.lineWidth=24;x.strokeStyle='#fff';x.stroke(p);x.lineCap='butt';x.setLineDash([15,17]);x.strokeStyle='#d0213a';x.stroke(p);x.setLineDash([])};
+const GIFT=x=>{P(x,'#d0213a','M-58-10H58V84H-58Z','#d0213a',8);P(x,'#ea4a58','M-68-32H68V-4H-68Z','#ea4a58',8);P(x,'#fff3dc','M-13-36H13V88H-13Z');P(x,'#fff3dc','M0-38C-18-80-62-84-58-58C-55-40-24-36 0-38C18-80 62-84 58-58C55-40 24-36 0-38Z');P(x,0,'M0-38C-16-56-34-66-42-60M0-38C16-56 34-66 42-60','#e0c48f',4);dot(x,'#e0c48f',0,-38,9)};
+const SNOWMAN=x=>{const E='#c6dbe9';P(x,0,'M-48 30L-84 2M-72 12L-88 16M48 30L84 2M72 12L88 16','#7a4f30',6);dot(x,'#a9cbe0',0,48,57);dot(x,'#a9cbe0',0,-26,45);dot(x,'#fff',0,48,53);dot(x,'#fff',0,-26,41);x.strokeStyle=E;x.lineWidth=4;x.beginPath();x.arc(0,48,42,.3,1.3);x.stroke();P(x,'#2f3a4a','M-30-62H30V-98Q0-106-30-98Z','#2f3a4a',5);P(x,0,'M-46-60Q0-52 46-60','#2f3a4a',11);P(x,0,'M-29-71Q0-65 29-71','#d0213a',10);
+ dot(x,'#2a2a2a',-14,-32,4.6);dot(x,'#2a2a2a',14,-32,4.6);P(x,'#ff8a2b','M-3-24L30-16L-3-12Z','#ff8a2b',4);P(x,0,'M-16-9Q-3 3 14-6','#2a2a2a',3.5);['#ffb9b2'].forEach(c=>{dot(x,c,-26,-17,6.5);dot(x,c,33,-26,0)});P(x,'#d0213a','M-38 2Q0 22 38 2L40 16Q0 36-40 16Z','#d0213a',4);P(x,'#d0213a','M16 20L42 22L38 60L18 56Z','#d0213a',4);[46,68,88].forEach(b=>dot(x,'#2f3a4a',-6,b,4.6))};
+const HOUSE=x=>{P(x,'#8a5638','M26-78H50V-30H26Z');P(x,'#c9774c','M-56-14H56V90H-56Z');P(x,'#a9cbe0','M0-88L84-6Q86 8 72 8L0-54L-72 8Q-86 8-84-6Z','#a9cbe0',15);P(x,'#fff','M0-88L84-6Q86 8 72 8L0-54L-72 8Q-86 8-84-6Z','#fff',8);P(x,'#fff','M22-82H54V-74H22Z','#a9cbe0',3);P(x,'#7a3b22','M-20 90V46Q0 26 20 46V90Z');glow(x,'#ffd97a',0,8,44,.7);dot(x,'#ffe9a8',0,8,15);P(x,0,'M0-7V23M-15 8H15','#7a3b22',4);dot(x,'#ffe2a6',12,68,3)};
+const flake=(x,c,r,w)=>{for(let i=0;i<3;i++){x.save();x.rotate(i*Math.PI/3);P(x,0,`M0 ${-r}V${r}M${-r*.28} ${-r*.86}L0 ${-r*.58}L${r*.28} ${-r*.86}M${-r*.28} ${r*.86}L0 ${r*.58}L${r*.28} ${r*.86}`,c,w);x.restore()}};
+/* 뜨개 무늬 한 칸씩 */
+const PIX={deer:['....#..#..#..','....#.##.##..','.....##.##...','......#.#....','......####...','......######.','#.....####...','.########....','.########....','.########....','.##...###....','.#.#..#.#....','.#.#..#.#....','.#.#..#.#....'],
+ tree:['.....#.....','....###....','...#####...','....###....','...#####...','..#######..','...#####...','..#######..','.#########.','..#######..','.#########.','###########','.....#.....','.....#.....'],
+ snow:['....#....','..#.#.#..','...###...','.#..#..#.','..#.#.#..','#########','..#.#.#..','.#..#..#.','...###...','..#.#.#..','....#....']};
+/* 쪽마다 어긋나게 고정된 무작위 */
+const rnd=i=>{const v=Math.sin(i*127.1+11.7)*43758.5453;return v-Math.floor(v)};
+const hill=(w,h,y,a)=>`M0 ${h}V${y}C${w*.18} ${y-a} ${w*.34} ${y-a*.4} ${w*.5} ${y}S${w*.84} ${y-a*1.1} ${w} ${y-a*.2}V${h}Z`;
+const foot2=L=>({fh:L.h-L.foot,mid:L.foot+(L.h-L.foot)/2,u:(L.h-L.foot)/248,X:q=>L.w*(.5+(q-.5)*(L.w>L.h?.66:1))});
+const XM={
+ xnight:{n:'트리의 밤',ink:'#ffe2a6',cap:'Merry Christmas',shape:'round',foot:{bg:'#12392f'},
+  bg(x,w,h){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#081f1d');g.addColorStop(.7,'#12392f');g.addColorStop(1,'#1d5443');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<w*h/16000;i++)dot(x,'#ffe9bd'+(i%3?'66':'c0'),rnd(i)*w,rnd(i+500)*h,1.5+rnd(i+90)*2.6);for(let i=0;i<22;i++)glow(x,['#ffcf70','#ff9d5c','#ffe7b0'][i%3],rnd(i+7)*w,rnd(i+70)*h,24+rnd(i+33)*50,.3)},
+  over(x,L){const{mid,u,X}=foot2(L);const C=['#ffd36b','#ff6b5c','#8fe0b0','#ffe9bd'];
+   [...new Set(L.cells.map(c=>c[1]))].forEach((y,r)=>{const n=Math.round(L.w/300)||1,s=L.w/n,k=L.w>700?1:.72;for(let i=0;i<n;i++){const a=i*s,b=y-6,q=58*k;P(x,0,`M${a} ${b}Q${a+s/2} ${b+q*2} ${a+s} ${b}`,'#173d30',4.5*k);for(let j=0;j<5;j++){const t=(j+.5)/5,px=a+s*t,py=b+4*q*t*(1-t),c=C[(i*5+j+r)%4];glow(x,c,px,py+15*k,44*k,.75);P(x,'#173d30',`M${px-5*k} ${py-2}h${10*k}v${9*k}h${-10*k}z`);x.fillStyle=c;x.beginPath();x.ellipse(px,py+16*k,7.5*k,11*k,0,0,TAU);x.fill();dot(x,'#ffffffcc',px-2*k,py+13*k,2.4*k)}}});
+   const c=['#2f7a5c','#3b8f6c','#4aa57e'],B=['#ffd36b','#ff6b5c','#ffe9bd'];[[.075,.86,-4],[.175,.6,34],[.925,.86,-4],[.825,.6,34]].forEach(([q,s,d])=>at(x,X(q),mid+d*u,u*s*1.05,FIR(c,0,B,'#ffdc7a')))},
+  sw(x,s){at(x,s/2,s*.54,s/250,FIR(['#2f7a5c','#3b8f6c','#4aa57e'],0,['#ffd36b','#ff6b5c','#ffe9bd'],'#ffdc7a'))}},
+ xrudy:{n:'꼬마 루돌프',ink:'#8a2433',cap:'루돌프랑 찰칵',shape:'round',foot:{bg:'#f8e3c8'},
+  bg(x,w,h){x.fillStyle='#f8e3c8';x.fillRect(0,0,w,h);tile(x,w,h,58,(r,a)=>dot(x,'#fffaf0',0,0,(r+Math.round(a/29))%3?6:9))},
+  over(x,L){const{mid,u,X}=foot2(L),k=L.w>700?1:.7,[c0,c1,c2]=L.cells,B=(c,a,b)=>[c[0]+L.cw*a,c[1]+L.ch*b];
+   const[hx,hy]=B(c0,0,0);at(x,hx+44*k,hy+30*k,.86*k,HAT,-.42);
+   {const p=new Path2D();p.roundRect(c1[0],c1[1],L.cw,L.ch,28);const[a,b]=B(c1,1,1);cut(x,p,()=>at(x,a-58*k,b-74*k,.98*k,RUDY,-.26))}
+   {const[a,b]=B(c2,0,1);at(x,a+30*k,b-52*k,.78*k,CANE,-.22)}
+   at(x,X(.12),mid+4*u,u*1.12,RUDY);at(x,X(.88),mid+6*u,u*1.02,GIFT,.05)},
+  sw(x,s){at(x,s/2,s*.53,s/255,RUDY)}},
+ xline:{n:'한 줄 트리',ink:'#1f4a38',cap:'Merry Christmas',shape:'rect',foot:{bg:'#fbfaf5'},
+  bg(x,w,h){x.fillStyle='#fbfaf5';x.fillRect(0,0,w,h)},
+  tree(x,w=5){P(x,0,'M0-78C-10-62-22-52-22-46C-22-38 14-46 16-38C18-28-38-24-38-10C-38 0 26-14 30-2C34 12-54 12-54 28C-54 40 40 22 46 38C50 52-66 50-70 66C-72 78 0 66 0 66V92','#1f4a38',w);x.save();x.translate(0,-90);P(x,'#c8102e',star(5,12,5.5),'#c8102e',2);x.restore()},
+  over(x,L){const{mid,u,X}=foot2(L),k=u*.92;at(x,X(.1),mid,k,x=>this.tree(x));
+   at(x,X(.9),mid,k,x=>{P(x,0,'M0-96V-34M-9-34H9V-22H-9Z','#1f4a38',4.5);x.strokeStyle='#c8102e';x.lineWidth=5;x.beginPath();x.arc(0,20,41,0,TAU);x.stroke();P(x,0,'M-39 8Q0 24 39 8M-39 32Q0 48 39 32','#c8102e',4)})},
+  sw(x,s){at(x,s/2,s/2,s/240,x=>this.tree(x,8))}},
+ xsnow:{n:'눈사람 마을',ink:'#24527a',cap:'눈 오는 날',shape:'round',foot:{bg:'#ffffff'},
+  bg(x,w,h){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#8fc4e6');g.addColorStop(1,'#cfe8f5');x.fillStyle=g;x.fillRect(0,0,w,h);for(let i=0;i<w*h/9000;i++)dot(x,'#ffffffd0',rnd(i)*w,rnd(i+300)*h,3+rnd(i+40)*5)},
+  over(x,L,sh){const{fh,mid,u,X}=foot2(L),k=L.w>700?1:.72;
+   L.cells.forEach(([a,b],c)=>{const w=L.cw,n=Math.round(w/(74*k)),s=w/n;let d=`M${a-9*k} ${b+20*k}C${a-14*k} ${b-14*k} ${a+20*k} ${b-19*k} ${a+44*k} ${b-17*k}Q${a+w/2} ${b-26*k} ${a+w-44*k} ${b-17*k}C${a+w-20*k} ${b-19*k} ${a+w+14*k} ${b-14*k} ${a+w+9*k} ${b+20*k}`;for(let i=n;i>0;i--){const x1=i===n?a+w+9*k:a+i*s,x0=i===1?a-9*k:a+(i-1)*s,y=(16+rnd(i+c*9)*30)*k;d+=`C${x1-4*k} ${b+20*k+y} ${x0+6*k} ${b+20*k+y} ${x0} ${b+20*k}`}if(sh==='round'||sh==='rect'){P(x,'#c3dbea',d+'Z');x.save();x.translate(0,-5*k);P(x,'#ffffff',d+'Z');x.restore()}
+    for(let i=0;i<9;i++){x.save();x.globalAlpha=.85;const e=i%2,px=a+w*(e?.03+rnd(i+c*20)*.15:.82+rnd(i+c*20)*.15),py=b+L.ch*(.16+rnd(i+c*31)*.78);x.translate(px,py);i%3?dot(x,'#fff',0,0,(4+rnd(i)*5)*k):flake(x,'#fff',17*k,3*k);x.restore()}});
+   P(x,'#e4f1f8',hill(L.w,L.h,L.foot+fh*.24,fh*.2));P(x,'#ffffff',hill(L.w,L.h,L.foot+fh*.34,fh*.14));
+   at(x,X(.115),mid-10*u,u*1.12,SNOWMAN);const c=['#2f7a66','#3a8d76','#48a088'];at(x,X(.93),mid-2*u,u*.86,FIR(c,1));at(x,X(.835),mid+20*u,u*.84,HOUSE)},
+  sw(x,s){at(x,s/2,s*.52,s/250,SNOWMAN)}},
+ xknit:{n:'포근한 니트',ink:'#8f1a2c',cap:'포근한 연말 보내',shape:'round',foot:{bg:'#fff4e0',plate:'#fff4e0',stitch:'#b5243a'},
+  knit(x,w,h,s,on){x.fillStyle='#a51d33';x.fillRect(0,0,w,h);const R=Math.ceil(h/s),C=Math.ceil(w/s/2),A=new Path2D(),B=new Path2D();for(let r=0;r<R+1;r++)for(let c=-C;c<=C;c++){const a=w/2+c*s,b=h-r*s,p=on(c,r,R)?B:A;for(const m of[-1,1]){p.moveTo(a,b);p.quadraticCurveTo(a-m*s*.02,b-s*.62,a+m*s*.42,b-s*1.1);p.quadraticCurveTo(a+m*s*.62,b-s*.42,a,b+s*.06)}}x.fillStyle='#c9304a';x.fill(A);x.fillStyle='#fff4e0';x.fill(B)},
+  bg(x,w,h){const fh=w===600?168:w===1800?128:248,s=fh/21,seq=['deer','tree','snow'],M=[];let c=-Math.ceil(w/s/2)+2,i=0;for(;c<0;i++){const p=PIX[seq[i%3]];M.push([c,p]);c+=p[0].length+2}
+   this.knit(x,w,h,s,(c,r,R)=>{const e=c<0?c:-c;if(r>=3&&r<18)for(const[a,p]of M)if(e>=a&&e<a+p[0].length){const o=r-3-(14-p.length>>1),y=p.length-1-o;return p[y]?.[e-a]==='#'}
+    if(r===1||r===19)return!(c&1);if(r>20){const v=(r+Math.abs(c))%8;return v===0||(v===4&&!(r%2))}return false})},
+  over(){},
+  sw(x,s){this.knit(x,s,s,s/19,(c,r)=>PIX.tree[17-r]?.[c+5]==='#')}}};
+for(const[k,f]of Object.entries(XM))SPE[k]=[f.n,f.ink,(x,w,h)=>f.bg(x,w,h)];
+THEMES.unshift(...Object.entries(XM).map(([p,f])=>({n:f.n,g:'th',p,ink:f.ink,shape:f.shape,cap:f.cap,tag:'크리스마스'})));
+/* 화면에서 거듭 그릴 때는 그려 둔 그림을 다시 쓴다. 저장용 큰 그림은 메모리를 아끼려고 바로 그린다 */
+const layers=new Map(),layer=(x,L,S,id,f)=>{if(S<.45||S>1)return f(x);let c=layers.get(id+S);if(!c){c=document.createElement('canvas');c.width=L.w*S;c.height=L.h*S;const y=c.getContext('2d');y.scale(S,S);f(y);if(layers.size>5)layers.delete(layers.keys().next().value);layers.set(id+S,c)}x.drawImage(c,0,0,L.w,L.h)};
 /* 선으로 그린 말. 가운데 기준 130x130 */
 const horse=x=>{const R='#c8102e',K='#111',L=(c,d,w=4)=>P(x,c,d,K,w);x.save();x.translate(-65,-65);
  L(K,'M66 20C88 12 104 26 103 40c10 6 13 18 9 28 8 8 9 20 3 29 5 8 5 18 1 25H88z');
