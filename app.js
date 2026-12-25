@@ -77,8 +77,9 @@ const paint=(cv,S,lay,imgs,d,sel)=>{const T=tpOf(lay,d.frame),L=layOf(lay,d.fram
  if(d.date){x.fillStyle=ink;x.font=`600 ${dz}px "Noto Sans KR","Apple SD Gothic Neo",sans-serif`;x.fillText(d.day,L.w/2,w?mid+fh*.28:mid)}}
  d.st.forEach((s,i)=>{x.save();x.translate(s.x,s.y);x.rotate(s.r);x.scale(s.s,s.s);if(s.t){x.font=`64px ${HAND}`;x.lineWidth=12;x.lineJoin='round';x.strokeStyle=s.c==='#ffffff'?'#111':'#fff';x.strokeText(s.t,0,0);x.fillStyle=s.c;x.fillText(s.t,0,0)}else ST[s.k]?.(x);
   if(i===sel){x.font=`64px ${HAND}`;const w=s.t?x.measureText(s.t).width/2+16:54,h=s.t?42:54;x.setLineDash([8,6]);x.lineWidth=3/s.s;x.strokeStyle='#111';x.strokeRect(-w,-h,w*2,h*2)}x.restore()})};
-/* 예시 인물 사진 */
-const people=['#d9dee6','#cfd6df','#e0dcd4','#d3dbd6'].map(()=>null),loadPeople=()=>Promise.all(['#d9dee6','#cfd6df','#e0dcd4','#d3dbd6'].map(async(b,i)=>{const im=new Image();im.src=person(i,b);await im.decode();const c=mk(400,496);c.getContext('2d').drawImage(im,0,0,400,496);people[i]=c}));
+/* 예시 사진: 루비프레임 모델. 생일 프레임에는 케이크 사진을 쓴다 */
+const people=[null,null,null,null],cake=[null,null,null,null],cast=n=>n==='생일 파티'&&cake[3]?cake:people,headPan=()=>people.map(()=>[.5,.24]);
+const loadSet=(a,u)=>Promise.all(u.map(async(q,i)=>{const im=new Image();im.src=q;await im.decode();const c=mk(im.width,im.height);c.getContext('2d').drawImage(im,0,0);a[i]=c})),loadPeople=()=>loadSet(people,MODEL.day);
 
 /* ---------- 홈, 촬영 준비 ---------- */
 /* pre: 프레임 탭에서 미리 고른 것 */
@@ -90,7 +91,7 @@ const made=async()=>{try{const n=await db('readonly',s=>s.count());$('made').tex
 const fitTo=(c,box,L)=>{const k=Math.min(box.clientWidth/L.w,box.clientHeight/L.h);if(k>0){c.style.width=L.w*k+'px';c.style.height=L.h*k+'px'}};
 const POSN=['끄기','혼자','둘이','여럿'];
 const miniShape=(k,w)=>{const r={grid:[[6,6,17,20],[25,6,17,20],[6,28,17,20],[25,28,17,20]],strip:[[14,4,20,13],[14,19,20,13],[14,34,20,13],[14,49,20,13]],wide:[[4,14,19,14],[25,14,19,14],[4,30,19,14],[25,30,19,14]]}[k],o={grid:[2,2,44,62],strip:[10,0,28,70],wide:[0,10,48,44]}[k];return`<svg aria-hidden="true" viewBox="-1 -1 50 72" width="${w}" height="${Math.round(w*1.44)}"><rect x="${o[0]}" y="${o[1]}" width="${o[2]}" height="${o[3]}" rx="2" fill="#f2f2f2" stroke="#cfcfcf"/>${r.map(q=>`<rect x="${q[0]}" y="${q[1]}" width="${q[2]}" height="${q[3]}" fill="currentColor"/>`).join('')}</svg>`};
-const demo=()=>{const L=LAY[set.lay];paint($('demo'),1,set.lay,people.map(p=>p&&filt(p,pre.filter||0,400)),fresh());fitTo($('demo'),$('demo').parentElement,L);
+const demo=()=>{const L=LAY[set.lay];paint($('demo'),1,set.lay,cast(pre.n).map(p=>p&&filt(p,pre.filter||0,512)),{...fresh(),pan:headPan()});fitTo($('demo'),$('demo').parentElement,L);
  $('openShape').innerHTML=miniShape(set.lay,46)+'<span><b></b><em style="font-style:normal"></em></span>'+icon('next',26);$('openShape').querySelector('b').textContent=L.name;$('openShape').querySelector('em').textContent=L.sub+(pre.n?`, ${pre.n} 프레임`:'');
  for(const[i,n,t]of[['oSec','timer',`${set.sec}초 뒤 촬영`],['oN','cam',`${set.n}장 찍기`],['oPose','two',`포즈: ${POSN[set.pose]||'끄기'}`]])$(i).innerHTML=icon(n,36)+t};
 new ResizeObserver(()=>fitTo($('demo'),$('demo').parentElement,LAY[set.lay])).observe($('demo').parentElement);
@@ -117,7 +118,7 @@ new ResizeObserver(sizeView).observe($('view'));
 const thumbs=()=>{};
 let hold=false,left=0;const idle=()=>{$('poseT').textContent='';$('plus').disabled=true;$('soon').classList.remove('on');$('num').textContent='';$('last').style.display='none';$('shutter').textContent='촬영 시작';$('count').textContent=duo?(duo.host?`친구와 ${set.n}장을 찍어요`:'친구가 시작하면 찍혀요'):`${set.n}장을 찍어요`;$('flip').disabled=!!duo;$('shutter').disabled=!!duo&&!duo.host;$('card').style.display='none'};
 /* 포즈 카드 */
-let deck=[];const nextPose=()=>{const k=$('card');$('poseT').textContent='';if(!set.pose){k.style.display='none';return}if(!deck.length||deck[0][0]!==set.pose)deck=POSE.filter(p=>p[0]===set.pose).sort(()=>Math.random()-.5);const p=deck.shift(),c=mk(300,224);pose(c.getContext('2d'),300,224,p);k.replaceChildren(c);$('poseT').textContent=p[1];k.style.display='block'};
+let deck=[];const nextPose=()=>{const k=$('card');$('poseT').textContent='';if(!set.pose){k.style.display='none';return}if(!deck.length||deck[0][0]!==set.pose)deck=POSE.filter(p=>p[0]===set.pose).sort(()=>Math.random()-.5);const p=deck.shift(),im=p.img&&IMG.get(p.img),c=im?mk(288,288):mk(300,224);im?c.getContext('2d').drawImage(im,0,0,288,288):pose(c.getContext('2d'),300,224,p);k.replaceChildren(c);$('poseT').textContent=p[1];k.style.display='block'};
 const camErr=e=>say(e?.name==='NotFoundError'||e?.name==='OverconstrainedError'?'카메라를 찾지 못했어요. 앨범에서 사진을 골라도 돼요.':'카메라를 쓸 수 없어요. Safari에서 열고 카메라를 허용한 뒤 다시 눌러 주세요. 앨범에서 사진을 골라도 돼요.',9000);
 $('start').onclick=async()=>{const b=$('start');b.disabled=true;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume?.()}catch{}
  try{await camera();shots=[];sel=[];deco=null;duoView(null);thumbs();idle();show('shoot');sizeView();try{wake=await navigator.wakeLock?.request('screen')}catch{}soon()}catch(e){off();camErr(e)}b.disabled=false};
@@ -196,16 +197,16 @@ const opts=()=>{$('tabs').replaceChildren(...[['frame','프레임'],['stick','�
   const l=sgrp==='최근'?set.recent.filter(k=>ST[k]):SG[sgrp];if(!l.length)return void o.append(el('p',{textContent:'붙인 스티커가 여기에 모여요.'}));const g=el('div',{className:'st'});l.forEach(k=>{const b=btn('',()=>{recent(k);add({k})});b.setAttribute('aria-label',k);b.append(stick(k));g.append(b)});o.append(g)}};
 /* ---------- 프레임 탭 ---------- */
 let seg='프레임',fg='전체';
-const mini4=q=>{const c=mk(1,1);c.className='mini';paint(c,.28,'grid',people,{...fresh(),frame:q.frame,shape:q.shape||'rect',cap:q.cap||'',date:false,filter:0},-1);return c};
+const mini4=q=>{const c=mk(1,1);c.className='mini';paint(c,.28,'grid',cast(q.n),{...fresh(),frame:q.frame,shape:q.shape||'rect',cap:q.cap||'',date:false,filter:0},-1);return c};
 const drawFrames=()=>{$('seg').replaceChildren(...['프레임','스티커','필터'].map(t=>btn(t,()=>{seg=t;drawFrames()},seg===t)));const l=$('flist'),fc=$('fchips');l.className='list navpad'+(seg==='스티커'?' stk':seg==='필터'?' one':'');l.replaceChildren();l.scrollTop=0;fc.replaceChildren();$('toMaker').style.display=seg==='프레임'?'':'none';fc.parentElement.querySelectorAll('.chips:not(#fchips)').forEach(n=>n.remove());fc.style.display='none';
  if(seg==='프레임'){fc.after(chipsOf(CATS,fg,k=>{fg=k;drawFrames()}));if(fg==='무늬')fc.parentElement.append(patChips(drawFrames));const a=listOf(fg);if(!a.length)l.append(el('p',{textContent:'직접 만든 프레임이 여기에 모여요.',style:'grid-column:1/-1'}));
   a.forEach(q=>{const b=sw(q.n,null,()=>{const use=()=>{if(TP[q.frame.p]&&set.lay!=='grid'){set.lay='grid';keep()}pre={frame:q.frame,n:q.n,...(pre.filter?{filter:pre.filter}:{})};if(q.shape)pre.shape=q.shape;if(q.cap!=null)pre.cap=q.cap;show('ready');demo()};q.id?confirmBox(q.n,'',[['이 프레임으로 찍기',use,true],['지우기',async()=>{try{await db('readwrite',s=>s.delete(q.id),'f');if(pre.n===q.n)pre={};await getMine();drawFrames();say('내 프레임에서 지웠어요.')}catch{say('지우지 못했어요.')}}],['닫기']]):use()},mini4(q));b.append(el('small',{textContent:q.tag}));l.append(b)})}
  if(seg==='스티커')Object.keys(ST).forEach(k=>l.append(sw(k,null,()=>{recent(k);say(`꾸미기 화면의 최근 스티커에 "${k}"를 넣어 두었어요.`)},stick(k,176))));
- if(seg==='필터')FI.forEach(([n],i)=>l.append(sw(n,(pre.filter||0)===i,()=>{pre={...pre,filter:i};drawFrames();say(i?`다음 네컷은 "${n}" 필터로 시작해요.`:'다음 네컷은 필터 없이 시작해요.')},people[i%4]?filt(people[i%4],i,400):mk(1,1))))};
+ if(seg==='필터')FI.forEach(([n],i)=>l.append(sw(n,(pre.filter||0)===i,()=>{pre={...pre,filter:i};drawFrames();say(i?`다음 네컷은 "${n}" 필터로 시작해요.`:'다음 네컷은 필터 없이 시작해요.')},people[3]?filt(people[3],i,400):mk(1,1))))};
 const openFrames=()=>{show('frames');drawFrames()};$('toMaker').onclick=()=>openMaker('frames');
 /* ---------- 프레임 만들기 ---------- */
 let M=null,mFrom='home';
-const drawM=()=>{if(!M)return;const L=LAY[set.lay];paint($('mcv'),.7,set.lay,mFrom==='deco'?pics():people,{...M,pan:[],st:[]},-1);fitTo($('mcv'),{clientWidth:$('mst').clientWidth-48,clientHeight:$('mst').clientHeight-48},L)};
+const drawM=()=>{if(!M)return;const L=LAY[set.lay];paint($('mcv'),.7,set.lay,mFrom==='deco'?pics():people,{...M,pan:mFrom==='deco'?[]:headPan(),st:[]},-1);fitTo($('mcv'),{clientWidth:$('mst').clientWidth-48,clientHeight:$('mst').clientHeight-48},L)};
 new ResizeObserver(drawM).observe($('mst'));
 const openMaker=from=>{mFrom=from;const b=from==='deco'?deco:fresh();M={...b,frame:{...b.frame}};if(SPE[M.frame.p]||TP[M.frame.p])M.frame={p:'plain',a:'#ffffff',b:'#f0a3ae',ink:'#111111'};if(from!=='deco'&&M.frame.p==='plain'&&!pre.frame){M.frame={p:'row',a:'#ffffff',b:'#e0566b',ink:'#8c0f25'};M.shape='round';M.cap='오늘도 신나게'}show('maker');drawMk();drawM()};
 const drawMk=()=>{const f=M.frame,o=$('mk'),ch=(k,v)=>{M.frame={...M.frame,[k]:v};drawM();drawMk()},at=o.scrollTop;o.replaceChildren();
@@ -278,5 +279,6 @@ let urls=[],ag='전체';const openAlbum=async()=>{let a=[];$('achips').replaceCh
 const boot=()=>{bigLogo();demo();if($('frames').classList.contains('on'))drawFrames()};pony('pony',130);pony('pony2',130);pony('pony3',52);$('pony2').style.width='130px';$('pony3').style.width='52px';made();demo();
 Promise.all([ready(LOGO.mark),ready(LOGO.word),loadPeople()]).then(boot).catch(()=>{});
 /* 템플릿 그림은 첫 화면을 띄운 뒤에 읽는다 */
-Promise.all(Object.values(TPL).map(ready)).then(()=>{if($('frames').classList.contains('on'))drawFrames();if($('ready').classList.contains('on'))demo();if($('deco').classList.contains('on')&&deco){opts();draw()}}).catch(()=>{});
+MODEL.pose.forEach(p=>ready(p[1]).catch(()=>{}));
+Promise.all([...Object.values(TPL).map(ready),loadSet(cake,MODEL.cake)]).then(()=>{if($('frames').classList.contains('on'))drawFrames();if($('ready').classList.contains('on'))demo();if($('deco').classList.contains('on')&&deco){opts();draw()}}).catch(()=>{});
 Promise.all([document.fonts?.load('40px "Poor Story"','오늘도 신나게'),document.fonts?.load('700 20px "Noto Sans KR"','귀여워')]).then(boot).catch(()=>{});
